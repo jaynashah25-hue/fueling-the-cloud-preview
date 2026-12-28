@@ -671,7 +671,7 @@ el('ellipse',{cx:1630,cy:667,rx:50,ry:44,fill:'#FF5A4F',opacity:.5,filter:'url(#
 const gC=el('g',{id:'gC',class:'cg'});
 const cy=v=>CB-v/2500*(CB-CT),slot=28.605,bw=20.314,bx=i=>1057.74+i*slot;
 grid(gC,[0,500,1000,1500,2000,2500],cy,v=>String(v),989.34,C0,C1);
-[[0,'2001',1048.72],[6,'2007',1218.8],[15,'2016',1477.8],[24,'2025',1734.21]].forEach(([i,s,x])=>txt(s,{x,y:base(941.13,20.728),class:'ax'},gC));
+[0,6,12,18,24].forEach(i=>txt(String(2001+i),{x:bx(i)+bw/2,y:base(941.13,20.728),class:'ax','text-anchor':'middle'},gC)); // every 6 years, centred under its bar
 title('US power sector CO₂ emissions (million metric tons)',gC,989.34,112);
 const bars=[],reds=[];
 CO.total.forEach((t,i)=>{
