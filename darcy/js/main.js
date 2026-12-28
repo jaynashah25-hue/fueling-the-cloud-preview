@@ -86,7 +86,7 @@ const startIdx = beats.findIndex((b) => String(b.id) === start);
 if (startIdx >= 0) { engine.goTo(startIdx, { instant: true }); scrollToBeat(startIdx); }
 else engine.goTo(0, { instant: true });
 ScrollTrigger.refresh();
-requestAnimationFrame(() => stage.classList.add("ready")); // show the stage only once the first screen is in place
+stage.classList.add("ready"); // show the stage only once the first screen is in place
 // The browser (or ScrollTrigger's refresh) can snap the page back to the top while it settles,
 // which would land on beat 1. Re-apply the starting beat once things have settled.
 if (startIdx >= 0) {
