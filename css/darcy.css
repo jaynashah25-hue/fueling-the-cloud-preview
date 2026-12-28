@@ -27,7 +27,9 @@
   width: 1920px; height: 1080px; margin: -540px 0 0 -960px;
   overflow: hidden; background: var(--bg);
   transform-origin: 50% 50%;
+  opacity: 0; transition: opacity .6s ease; /* hidden until the first screen is set, so no stray chart flashes while loading */
 }
+#darcy #dz-stage.ready{ opacity: 1; }
 #darcy #charts,#darcy #houses,#darcy #squares{ position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #darcy #squares{ pointer-events: none; }
 #darcy #charts{ overflow: visible; }
