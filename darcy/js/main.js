@@ -86,6 +86,7 @@ const startIdx = beats.findIndex((b) => String(b.id) === start);
 if (startIdx >= 0) { engine.goTo(startIdx, { instant: true }); scrollToBeat(startIdx); }
 else engine.goTo(0, { instant: true });
 ScrollTrigger.refresh();
+requestAnimationFrame(() => stage.classList.add("ready")); // show the stage only once the first screen is in place
 // The browser (or ScrollTrigger's refresh) can snap the page back to the top while it settles,
 // which would land on beat 1. Re-apply the starting beat once things have settled.
 if (startIdx >= 0) {
@@ -94,6 +95,48 @@ if (startIdx >= 0) {
   setTimeout(settle, 150);
   setTimeout(settle, 600);
 }
+
+// ── One scroll = one screen in this part (wheel/trackpad, arrow keys, swipe) ──
+let wLast = 0, wAbs = 0, lockUntil = 0, tY = null, tUsed = false;
+function stepHere(dir) {
+  const r = stepsEl.getBoundingClientRect(), mid = innerHeight * 0.5;
+  if (!(r.top < mid && r.bottom > mid)) return false;                  // not in this part of the page
+  const i = engine.current;
+  return !((dir < 0 && i === 0) || (dir > 0 && i === beats.length - 1)); // past either end: normal page scroll
+}
+function stepBy(dir) {
+  const now = performance.now();
+  if (now < lockUntil) return;
+  lockUntil = now + 900;
+  const n = engine.current + dir;
+  scrollToBeat(n); engine.goTo(n);
+}
+addEventListener("wheel", (e) => {
+  if (e.ctrlKey || !e.deltaY) return;
+  const dir = e.deltaY > 0 ? 1 : -1;
+  if (!stepHere(dir)) return;
+  e.preventDefault();
+  const now = performance.now(), a = Math.abs(e.deltaY);
+  const fresh = now - wLast > 180 || a > wAbs * 1.5 + 4;               // a new gesture, not a momentum tail
+  wLast = now; wAbs = a;
+  if (fresh) stepBy(dir);
+}, { passive: false });
+addEventListener("keydown", (e) => {
+  if (e.altKey || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = e.key, dir = k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey) ? 1
+    : k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey) ? -1 : 0;
+  if (!dir || !stepHere(dir)) return;
+  e.preventDefault();
+  if (!e.repeat) stepBy(dir);
+});
+addEventListener("touchstart", (e) => { tY = e.touches[0].clientY; tUsed = false; }, { passive: true });
+addEventListener("touchmove", (e) => {
+  if (tY == null) return;
+  const dy = tY - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;
+  if (!stepHere(dir)) return;
+  e.preventDefault();
+  if (!tUsed && Math.abs(dy) > 40) { tUsed = true; stepBy(dir); }
+}, { passive: false });
 
 // ── Dev panel (add ?dev to the URL) ──
 if (new URLSearchParams(location.search).has("dev")) {
