@@ -78,8 +78,9 @@ export function createEngine({ stage, beats, transitions, timing, squares, house
       if (on && was) tl.to(el, { ...props(to.layers[name]), autoAlpha: to.layers[name].autoAlpha ?? 1, duration: D, ease }, 0);
       else if (on && !was) {
         tl.set(el, props(to.layers[name]), 0);
-        tl.to(el, { autoAlpha: to.layers[name].autoAlpha ?? 1, duration: D * 0.6, ease: "power1.out" }, D * 0.4);
-      } else if (!on && was) tl.to(el, { autoAlpha: 0, duration: D * 0.5, ease: "power1.in" }, 0);
+        // incoming starts while the outgoing is still fading, so the two overlap and no blank frame shows
+        tl.to(el, { autoAlpha: to.layers[name].autoAlpha ?? 1, duration: D * 0.85, ease: "power1.inOut" }, D * 0.15);
+      } else if (!on && was) tl.to(el, { autoAlpha: 0, duration: D * 0.7, ease: "power1.inOut" }, 0);
     });
     if (opts.squares !== false && (to.squares || "none") !== squares.formation) {
       squares.to(to.squares || "none", tl, 0, { ...timing.squares, ...(to.squaresOpts || {}) });
