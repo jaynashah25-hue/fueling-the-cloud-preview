@@ -33,7 +33,7 @@ const RISE = 160; // px of travel
 function riseOut(tl, ctx, name, at = 0) {
   tl.to(ctx.layer(name), { y: -RISE, autoAlpha: 0, duration: 0.7, ease: "power2.in" }, at);
 }
-function riseIn(tl, ctx, name, at = 0.5) {
+function riseIn(tl, ctx, name, at = 0.35) {
   tl.fromTo(ctx.layer(name), { y: RISE, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: "power2.out" }, at);
 }
 // Every move into, between or out of text slides (beats with `text` in beats.js) gets the rise,
@@ -45,7 +45,7 @@ beats.forEach((b, k) => {
   textRuns[`${a.id}>${b.id}`] = (tl, ctx) => {
     ctx.defaults(tl, { except: [a.text, b.text].filter(Boolean) });
     if (a.text) riseOut(tl, ctx, a.text);
-    if (b.text) riseIn(tl, ctx, b.text, a.text ? 0.5 : 0.6);
+    if (b.text) riseIn(tl, ctx, b.text, a.text ? 0.35 : 0.4);
   };
 });
 
@@ -59,13 +59,13 @@ export const transitions = {
     // centre held still), so it settles into its frame-2 framing as it arrives.
     const cloud = ctx.layer("cloud");
     tl.set(cloud, { x: -309, y: -174, scaleX: 1.3, scaleY: 1.3, autoAlpha: 0 }, 0);
-    tl.to(cloud, { autoAlpha: 1, duration: 1.5, ease: "power1.inOut" }, 0.7);
-    tl.to(cloud, { x: -265, y: -149, scaleX: 1.255, scaleY: 1.255, duration: 3.6, ease: "power2.out" }, 0.7);
+    tl.to(cloud, { autoAlpha: 1, duration: 1.5, ease: "power1.inOut" }, 0.15);
+    tl.to(cloud, { x: -265, y: -149, scaleX: 1.255, scaleY: 1.255, duration: 3.6, ease: "power2.out" }, 0.15);
 
     // Question last: once the cloud is nearly up, it eases in and lifts 12 px.
     tl.fromTo(ctx.layer("t-cloud-q"), { autoAlpha: 0, y: 12 },
-      { autoAlpha: 1, y: 0, duration: 1.1, ease: "power2.out" }, 1.8);
-    ctx.show(tl, "credit-cloud", 2.1, { duration: 0.8 });
+      { autoAlpha: 1, y: 0, duration: 1.1, ease: "power2.out" }, 1.0);
+    ctx.show(tl, "credit-cloud", 1.3, { duration: 0.8 });
   },
 
   // 2 → 3 · The cloud pixelates: ~2,700 squares glitch in over the photo, small ones first,
@@ -81,7 +81,7 @@ export const transitions = {
       stagger: { from: "small", jitter: 1, amount: 0.7 },
     });
     tl.fromTo(ctx.layer("t-cloud"), { autoAlpha: 0, y: 10 },
-      { autoAlpha: 1, y: 0, duration: 1.2, ease: "power2.out" }, 1.3);
+      { autoAlpha: 1, y: 0, duration: 1.2, ease: "power2.out" }, 0.8);
   },
 
   // 3 → 4 · The cloud pixels fade out smoothly (no flicker), each in its own random moment, the photo
@@ -93,7 +93,7 @@ export const transitions = {
       stagger: { from: "random", amount: 0.5 },   // each pixel takes ~1.2 s to fade, overlapping its neighbours
     });
     ctx.hide(tl, "cloud", 0.2, { duration: 1.8, ease: "power1.inOut" });
-    riseIn(tl, ctx, "t-3000", 2.1);
+    riseIn(tl, ctx, "t-3000", 0.9);
   },
 
   // 4 → 5 · The default random fade-in of the squares, slowed to 2 s, with a slight flicker.
@@ -116,7 +116,7 @@ export const transitions = {
       glitch: 2, twitch: 1, soft: true,      // slight flicker, same as 4 → 5
       stagger: { from: "random", amount: 0.5 },
     });
-    riseIn(tl, ctx, "t-boom-1", 1.2);
+    riseIn(tl, ctx, "t-boom-1", 0.6);
   },
 
   // 9 → 10 · The lightbulb row arrives with the bulb dark, then the bulb flickers on
@@ -139,7 +139,7 @@ export const transitions = {
     // Homes fade in the way they fade out in 13 → 15: each home comes up smoothly at its own random moment,
     // so the block fills gradually over ~2.4 s. Each home's glow lights 0.6 s after the home appears.
     // (Was: Pac-Man fill, { duration: 0.12, stagger: { from: "pacman", amount: 4 } }, glow 0.6 s after each home.)
-    ctx.houses.to("all", tl, 0.6, { duration: 0.8, ease: "power1.inOut", glowDelay: 0.6, glowDuration: 0.8,
+    ctx.houses.to("all", tl, 0.3, { duration: 0.8, ease: "power1.inOut", glowDelay: 0.6, glowDuration: 0.8,
       stagger: { from: "random", amount: 1.6 } });
   },
 
@@ -198,7 +198,7 @@ export const transitions = {
   "13>15": (tl, ctx) => {
     ctx.defaults(tl, { houses: false, except: ["t-12009", "houses"] }); // keep the homes layer up while each home fades
     ctx.houses.to("none", tl, 0, { duration: 0.8, ease: "power1.inOut", stagger: { from: "random", amount: 1.6 } });
-    riseIn(tl, ctx, "t-12009", 1.4);
+    riseIn(tl, ctx, "t-12009", 0.8);
   },
 
   // Example of a directed transition: the line chart draws itself on instead of fading in.
